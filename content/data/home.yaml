@@ -1,0 +1,32 @@
+# The clan homepage. Member names and icons come from data/roster.yaml.
+eyebrow: Doom · Capture the Flag
+title: Renegades
+lede: We’re a <strong>Doom clan</strong> led by RoSKing and BEAST3. Look for our names on the scoreboard and our red R on the walls of Rampage Priv.
+actions:
+  - label: Meet the clan
+    url: /roster
+  - label: Find the red R
+    url: /news/the-red-r
+
+band: Renegades · Doom · Capture the Flag
+
+roster:
+  kicker: The clan
+  title: Roster
+  links:
+    - label: Full roster
+      url: /roster
+
+news:
+  kicker: Clan news
+  title: From the maps
+
+crest:
+  kicker: Clan crest
+  title: Red, gold and black
+  lede: Follow the edge of the crimson hood down past the gold mask. The long blade on the right finishes the R.
+  links:
+    - label: About the crest
+      url: /crest
+    - label: Crest PNG
+      url: /static/img/crest-512.png

@@ -1,0 +1,37 @@
+// views/roster.templ
+// System: renegades-site
+// Roster page (/roster): every team from content/data/roster.yaml with its members.
+package views
+
+import "renegades-site/internal/content"
+
+// Roster lists the teams in roster order, each with its member cards.
+templ Roster(sh Shell, teams []content.Team) {
+	{{ h := sh.Site.Roster }}
+	@Layout(sh, Meta{Title: h.Title + " · " + sh.Site.Name, Description: h.Description, Section: "/roster"}) {
+		@pageHead(h.Number, h.Kicker, h.Title, h.Lede)
+		<div class="section roster">
+			if len(teams) == 0 {
+				<p class="page-head__lede">No members listed yet.</p>
+			}
+			for _, t := range teams {
+				<section class="team" aria-labelledby={ "team-" + t.ID }>
+					<header class="team__head">
+						<h2 class="team__name" id={ "team-" + t.ID }>{ t.Name }</h2>
+						<span class="team__count">{ itoa(len(t.Members)) }</span>
+						if t.Note != "" {
+							<p class="team__note">{ t.Note }</p>
+						}
+					</header>
+					<ul class="members">
+						for _, m := range t.Members {
+							<li>
+								@memberCard(m)
+							</li>
+						}
+					</ul>
+				</section>
+			}
+		</div>
+	}
+}

@@ -1,0 +1,101 @@
+// views/layout.templ
+// System: renegades-site
+// Page shell shared by every page: head and social metadata, nav built from content, footer, htmx.
+package views
+
+import (
+	"renegades-site/internal/assets"
+	"renegades-site/internal/content"
+)
+
+// Meta describes one page for the <head> and the nav.
+type Meta struct {
+	Title       string // full <title>
+	Description string
+	Section     string // href of the nav item to mark current, e.g. "/roster"
+}
+
+// Shell is the site-wide data every page needs: settings and the nav.
+type Shell struct {
+	Site content.Site
+	Nav  []content.NavItem
+}
+
+func ariaCurrent(item content.NavItem, section string) string {
+	if section != "" && item.Href == section {
+		return "page"
+	}
+	return "false"
+}
+
+// Layout wraps a page body. hx-boost turns same-site links into htmx swaps.
+templ Layout(sh Shell, m Meta) {
+	<!DOCTYPE html>
+	<html lang="en">
+		<head>
+			<meta charset="utf-8"/>
+			<meta name="viewport" content="width=device-width, initial-scale=1"/>
+			<title>{ m.Title }</title>
+			<meta name="description" content={ m.Description }/>
+			<meta name="theme-color" content="#070405"/>
+			<meta name="color-scheme" content="dark"/>
+			<meta property="og:type" content="website"/>
+			<meta property="og:site_name" content={ sh.Site.Name }/>
+			<meta property="og:title" content={ m.Title }/>
+			<meta property="og:description" content={ m.Description }/>
+			<meta property="og:image" content={ "https://renegades.chaoscore.org" + assets.URL("/static/img/og.jpg") }/>
+			<meta property="og:image:alt" content="Renegades Doom clan wordmark and hooded crest in red, gold and black"/>
+			<meta property="og:image:width" content="1200"/>
+			<meta property="og:image:height" content="630"/>
+			<meta name="twitter:card" content="summary_large_image"/>
+			<link rel="icon" href={ assets.URL("/static/img/favicon-32.png") } sizes="32x32" type="image/png"/>
+			<link rel="apple-touch-icon" href={ assets.URL("/static/img/apple-touch-icon.png") }/>
+			<link rel="preload" href={ assets.URL("/static/fonts/kanit-black-italic.woff2") } as="font" type="font/woff2" crossorigin/>
+			<link rel="preload" href={ assets.URL("/static/fonts/kanit-semibold.woff2") } as="font" type="font/woff2" crossorigin/>
+			<link rel="stylesheet" href={ assets.URL("/static/style.css") }/>
+			<script src={ assets.URL("/static/htmx.min.js") } defer></script>
+		</head>
+		<body hx-boost="true">
+			<a class="skip" href="#main">Skip to content</a>
+			<header class="masthead">
+				<div class="masthead__inner">
+					<a class="brand" href="/" aria-label={ sh.Site.Name + " home" }>
+						<img class="brand__mark" src={ assets.URL("/static/img/crest-96.webp") } alt="" width="44" height="44"/>
+						<img class="brand__word" src={ assets.URL("/static/img/wordmark-360.webp") } alt="" width="360" height="81"/>
+					</a>
+					<nav class="nav" aria-label="Main">
+						<ul>
+							for _, item := range sh.Nav {
+								<li><a href={ templ.SafeURL(item.Href) } aria-current={ ariaCurrent(item, m.Section) }>{ item.Label }</a></li>
+							}
+						</ul>
+					</nav>
+				</div>
+			</header>
+			<main id="main" tabindex="-1">
+				{ children... }
+			</main>
+			<footer class="footer">
+				<div class="footer__inner">
+					<div class="footer__brand">
+						<img src={ assets.URL("/static/img/crest-96.webp") } alt="" width="56" height="56"/>
+						<div>
+							<img class="footer__name" src={ assets.URL("/static/img/wordmark-360.webp") } alt={ sh.Site.Name } width="360" height="81"/>
+							<p class="footer__tag">{ sh.Site.Tagline }</p>
+						</div>
+					</div>
+					<nav aria-label="Footer">
+						<ul class="footer__links">
+							for _, item := range sh.Nav {
+								<li><a href={ templ.SafeURL(item.Href) }>{ item.Label }</a></li>
+							}
+						</ul>
+					</nav>
+					<p class="footer__fine">
+						@templ.Raw(sh.Site.FooterNoteHTML)
+					</p>
+				</div>
+			</footer>
+		</body>
+	</html>
+}

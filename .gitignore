@@ -1,0 +1,13 @@
+# .gitignore
+# System: renegades-site
+# Build output, dev-only files and the derived content database.
+.direnv/
+# templ watch mode's dev-only string files
+*_templ.txt
+# go build output
+/renegades-site
+/result
+# headless review screenshots
+/.shots/
+# content database, rebuilt from content/ at every start (anchored: content/data/ is source)
+/data/

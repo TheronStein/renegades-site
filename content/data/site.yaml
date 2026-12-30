@@ -1,0 +1,55 @@
+# Site-wide settings. See content/README.md for every field.
+
+name: Renegades
+tagline: Doom clan
+description: Home of the Renegades Doom clan. Meet the roster, read clan news and find our red R in the maps of Rampage Priv.
+# Alt text of the crest where it is the subject (home page hero).
+crest_alt: "The Renegades crest: a hooded outlaw in a torn crimson hood with a gold mask and shoulder plate, his body forming a blade-shaped letter R."
+
+# The ChaosCore site. Content links to it as {{chaoscore_url}}; the CHAOSCORE_URL
+# environment variable overrides it at start. This is the local preview:
+# change it to the real domain before deploying.
+chaoscore_url: http://127.0.0.1:8290
+
+# Fixed header/footer nav entries. Pages with `nav: true` join them, all
+# sorted by order.
+nav:
+  - label: Roster
+    href: /roster
+    order: 10
+  - label: News
+    href: /news
+    order: 30
+
+# HTML. Footer fine print.
+footer_note: 'Renegades · Doom Capture the Flag · Kanit font under the <a href="/static/fonts/OFL.txt" hx-boost="false">SIL Open Font License</a>.'
+
+# Title band of /roster.
+roster:
+  number: "01"
+  kicker: Doom clan
+  title: Roster
+  lede: Meet the Renegades.
+  description: The Renegades Doom clan roster, led by RoSKing and BEAST3.
+
+# Title band of /news.
+news:
+  number: "02"
+  kicker: Dispatches
+  title: News
+  lede: Updates from the Renegades.
+  description: News from the Renegades.
+
+# The page for addresses that do not exist.
+not_found:
+  kicker: Off the map
+  title: Nobody here
+  text: There is nothing at this address.
+  button: Back to the home page
+  description: This page does not exist.
+
+# HTML. Shown at the top of posts marked `placeholder: true`.
+placeholder_notice: "<strong>Placeholder.</strong> This post is sample content that shows the news layout. It is not a real announcement."
+
+# HTML. Shown at the top of drafts, which are only served with SHOW_DRAFTS=1.
+draft_notice: "<strong>Draft.</strong> Hidden on the site. Remove <code>draft: true</code> from the file to publish it."

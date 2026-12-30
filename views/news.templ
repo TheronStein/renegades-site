@@ -1,0 +1,99 @@
+// views/news.templ
+// System: renegades-site
+// News list (/news), post page (/news/{slug}) and the post card shared with the home page.
+package views
+
+import (
+	"renegades-site/internal/assets"
+	"renegades-site/internal/content"
+)
+
+// News lists every post, newest first.
+templ News(sh Shell, posts []content.Post) {
+	@Layout(sh, Meta{Title: sh.Site.News.Title + " · " + sh.Site.Name, Description: sh.Site.News.Description, Section: "/news"}) {
+		@pageHead(sh.Site.News.Number, sh.Site.News.Kicker, sh.Site.News.Title, sh.Site.News.Lede)
+		<section class="section" aria-label="Posts">
+			if len(posts) == 0 {
+				<p class="page-head__lede">No posts yet.</p>
+			} else {
+				<ul class="cards cards--news">
+					for _, p := range posts {
+						<li>
+							@postCard(p)
+						</li>
+					}
+				</ul>
+			}
+		</section>
+	}
+}
+
+// postCard is a post tile: cover (or the crest), date, title, summary, tags.
+templ postCard(p content.Post) {
+	<article class="card post-card">
+		<div class={ "card__media", templ.KV("card__media--crest", p.Cover.Src == "") }>
+			if p.Cover.Src != "" {
+				@picture(p.Cover, "lazy")
+			} else {
+				<img src={ assets.URL("/static/img/crest-320.webp") } alt="" width="320" height="320" loading="lazy" decoding="async"/>
+			}
+		</div>
+		<div class="card__body">
+			<p class="post-meta">
+				<time datetime={ isoDate(p.Date) }>{ longDate(p.Date) }</time>
+			</p>
+			<h3 class="card__title"><a class="card__link" href={ postURL(p) }>{ p.Title }</a></h3>
+			<p>{ p.Summary }</p>
+			@tags(p.Tags)
+		</div>
+	</article>
+}
+
+// tags is a post's tag list.
+templ tags(ts []string) {
+	if len(ts) > 0 {
+		<ul class="tags" aria-label="Tags">
+			for _, t := range ts {
+				<li class={ "tag", templ.KV("tag--warn", t == "Placeholder") }>{ t }</li>
+			}
+		</ul>
+	}
+}
+
+// PostView is one post with its rich-text body.
+templ PostView(sh Shell, p content.Post) {
+	@Layout(sh, Meta{Title: p.Title + " · " + sh.Site.Name, Description: p.Summary, Section: "/news"}) {
+		<article class="article post">
+			<header class={ "band", templ.KV("band--image", p.Cover.Src != "") }>
+				if p.Cover.Src != "" {
+					<img class="band__img" src={ assets.URL(p.Cover.Src) } alt="" width={ itoa(p.Cover.Width) } height={ itoa(p.Cover.Height) } aria-hidden="true"/>
+				}
+				<div class="band__inner">
+					<nav class="crumbs" aria-label="Breadcrumb">
+						<a href="/news">{ sh.Site.News.Title }</a>
+						<span aria-hidden="true">/</span>
+						<span aria-current="page">{ p.Title }</span>
+					</nav>
+					<h1 class="band__title">{ p.Title }</h1>
+					<p class="post-meta"><time datetime={ isoDate(p.Date) }>{ longDate(p.Date) }</time></p>
+					@tags(p.Tags)
+				</div>
+			</header>
+			<div class="article__body">
+				@draftNotice(sh, p.Draft)
+				if p.Placeholder {
+					<p class="notice" role="note">
+						@templ.Raw(sh.Site.PlaceholderNotice)
+					</p>
+				}
+				if p.Summary != "" {
+					<p class="lede">{ p.Summary }</p>
+				}
+				<div class="prose">
+					@templ.Raw(p.BodyHTML)
+				</div>
+				<p class="back"><a class="more" href="/news">All news</a></p>
+			</div>
+		</article>
+	}
+}

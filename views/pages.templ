@@ -1,0 +1,115 @@
+// views/pages.templ
+// System: renegades-site
+// Pages at /{slug}: one layout per Page.Template (article, info, gallery), and the 404 page.
+package views
+
+import (
+	"renegades-site/internal/assets"
+	"renegades-site/internal/content"
+)
+
+// PageView renders p with the layout its Template names. Unknown templates
+// fall back to article.
+templ PageView(sh Shell, p content.Page) {
+	switch p.Template {
+		case content.TemplateInfo:
+			@infoPage(sh, p)
+		case content.TemplateGallery:
+			@galleryPage(sh, p)
+		default:
+			@articlePage(sh, p)
+	}
+}
+
+func pageMeta(sh Shell, p content.Page) Meta {
+	return Meta{Title: p.Title + " · " + sh.Site.Name, Description: p.Summary, Section: "/" + p.Slug}
+}
+
+// articlePage: long-form text under a title band.
+templ articlePage(sh Shell, p content.Page) {
+	@Layout(sh, pageMeta(sh, p)) {
+		<article class="article">
+			@heroBand(p)
+			<div class="article__body">
+				@draftNotice(sh, p.Draft)
+				if p.Summary != "" {
+					<p class="lede">{ p.Summary }</p>
+				}
+				<div class="prose">
+					@templ.Raw(p.BodyHTML)
+				</div>
+				@linkButtons(p.Links, true)
+			</div>
+		</article>
+	}
+}
+
+// infoPage: a short page beside its picture.
+templ infoPage(sh Shell, p content.Page) {
+	@Layout(sh, pageMeta(sh, p)) {
+		@pageHead("", p.Tagline, p.Title, "")
+		<section class="section info">
+			<div class="info__text">
+				@draftNotice(sh, p.Draft)
+				if p.Summary != "" {
+					<p class="lede">{ p.Summary }</p>
+				}
+				<div class="prose">
+					@templ.Raw(p.BodyHTML)
+				</div>
+				@linkButtons(p.Links, true)
+			</div>
+			if p.Hero.Src != "" {
+				<div class="info__media">
+					@figure(p.Hero, "eager")
+				</div>
+			}
+		</section>
+	}
+}
+
+// galleryPage: an image grid.
+templ galleryPage(sh Shell, p content.Page) {
+	@Layout(sh, pageMeta(sh, p)) {
+		@pageHead("", p.Tagline, p.Title, p.Summary)
+		<section class="section">
+			@draftNotice(sh, p.Draft)
+			if p.BodyHTML != "" {
+				<div class="prose">
+					@templ.Raw(p.BodyHTML)
+				</div>
+			}
+			@gallery(p.Gallery)
+			@linkButtons(p.Links, false)
+		</section>
+	}
+}
+
+// heroBand is the title band of an article, over its hero image when it has one.
+templ heroBand(p content.Page) {
+	<header class={ "band", templ.KV("band--image", p.Hero.Src != "") }>
+		if p.Hero.Src != "" {
+			<img class="band__img" src={ assets.URL(p.Hero.Src) } alt="" width={ itoa(p.Hero.Width) } height={ itoa(p.Hero.Height) } aria-hidden="true"/>
+		}
+		<div class="band__inner">
+			if p.Tagline != "" {
+				<p class="kicker">{ p.Tagline }</p>
+			}
+			<h1 class="band__title">{ p.Title }</h1>
+		</div>
+	</header>
+}
+
+// NotFound is served with status 404 for unknown paths.
+templ NotFound(sh Shell) {
+	{{ nf := sh.Site.NotFound }}
+	@Layout(sh, Meta{Title: nf.Title + " · " + sh.Site.Name, Description: nf.Description}) {
+		<section class="lost">
+			<img class="lost__mark" src={ assets.URL("/static/img/crest-320.webp") } alt="" width="220" height="220"/>
+			<p class="kicker"><span class="kicker__num">404</span>{ nf.Kicker }</p>
+			<h1 class="lost__title">{ nf.Title }</h1>
+			<p>{ nf.Text }</p>
+			<div class="buttons buttons--center"><a class="btn btn--primary" href="/"><span>{ nf.Button }</span></a></div>
+		</section>
+	}
+}

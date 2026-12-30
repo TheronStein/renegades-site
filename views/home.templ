@@ -1,0 +1,138 @@
+// views/home.templ
+// System: renegades-site
+// Clan homepage with the crest, roster and latest posts.
+package views
+
+import (
+	"renegades-site/internal/assets"
+	"renegades-site/internal/content"
+)
+
+// bandRepeats is how many times the banner text repeats per half of the
+// scrolling track; enough to fill a wide screen twice over.
+const bandRepeats = 6
+
+// Home lists every member in clan roster order.
+templ Home(sh Shell, members []content.Member, news []content.Post) {
+	{{ h := sh.Site.Home }}
+	@Layout(sh, Meta{Title: sh.Site.Name + " · " + sh.Site.Tagline, Description: sh.Site.Description, Section: "/"}) {
+		<section class="hero" aria-labelledby="hero-title">
+			<div class="hero__slash" aria-hidden="true"></div>
+			<div class="hero__inner">
+				<div class="hero__copy">
+					<p class="eyebrow">{ h.Eyebrow }</p>
+					<h1 class="wordmark" id="hero-title">
+						<img
+							src={ assets.URL("/static/img/wordmark-800.webp") }
+							srcset={ assets.Srcset("/static/img/wordmark-360.webp 360w, /static/img/wordmark-800.webp 800w, /static/img/wordmark-1600.webp 1600w") }
+							sizes="(min-width: 1200px) 605px, (min-width: 961px) 50vw, (min-width: 740px) 680px, 92vw"
+							alt={ h.Title }
+							width="1600"
+							height="359"
+							fetchpriority="high"
+						/>
+					</h1>
+					<p class="hero__lede">
+						@templ.Raw(h.LedeHTML)
+					</p>
+					@linkButtons(h.Actions, true)
+					if len(h.Readouts) > 0 {
+						<dl class="readout">
+							for _, r := range h.Readouts {
+								<div>
+									<dt>{ r.Label }</dt>
+									<dd>{ r.Value }</dd>
+								</div>
+							}
+						</dl>
+					}
+				</div>
+				<div class="hero__crest">
+					<div class="hero__rim" aria-hidden="true"></div>
+					<img
+						class="hero__img"
+						src={ assets.URL("/static/img/crest-640.webp") }
+						srcset={ crestSrcset() }
+						sizes="(min-width: 960px) 540px, 78vw"
+						alt={ sh.Site.CrestAlt }
+						width="1024"
+						height="1024"
+						fetchpriority="high"
+					/>
+				</div>
+			</div>
+		</section>
+		if h.Band != "" {
+			<div class="banner" aria-hidden="true">
+				<div class="banner__cloth">
+					<div class="banner__track">
+						for i := 0; i < 2*bandRepeats; i++ {
+							<span>{ h.Band }</span>
+							<i class="banner__gem"></i>
+						}
+					</div>
+				</div>
+			</div>
+		}
+		if h.About.Title != "" {
+			<section class="section about" id="about" aria-labelledby="about-title">
+				<div class="about__text">
+					@secHead(h.About, "about-title")
+					@linkButtons(h.About.Links, false)
+				</div>
+				if len(h.Colors) > 0 {
+					<ul class="swatches" aria-label="Clan colours">
+						for _, c := range h.Colors {
+							<li class="swatch" style={ swatch(c.Value) }>
+								<span class="swatch__chip" aria-hidden="true"></span>
+								<span class="swatch__name">{ c.Label }</span>
+								<span class="swatch__hex">{ c.Value }</span>
+							</li>
+						}
+					</ul>
+				}
+			</section>
+		}
+		if len(members) > 0 {
+			<section class="section strip" id="roster" aria-labelledby="roster-title">
+				@secHead(h.Roster, "roster-title")
+				<ul class="strip__list">
+					for _, m := range members {
+						<li class={ "strip__item", templ.KV("strip__item--leader", m.Leader) }>
+							@memberBadge(m)
+							<span class="strip__name">{ m.Name }</span>
+							if m.Leader {
+								<span class="strip__leader">Leader</span>
+							}
+						</li>
+					}
+				</ul>
+				@linkButtons(h.Roster.Links, true)
+			</section>
+		}
+		if len(news) > 0 {
+			<section class="section" id="news" aria-labelledby="news-title">
+				@secHead(h.News, "news-title")
+				<ul class="cards cards--news">
+					for _, p := range news {
+						<li>
+							@postCard(p)
+						</li>
+					}
+				</ul>
+				@linkButtons(h.News.Links, false)
+			</section>
+		}
+		<section class="origin" id="crest" aria-labelledby="crest-title">
+			<div class="section origin__inner">
+				<div class="origin__art">
+					<img src={ assets.URL("/static/img/crest-640.webp") } srcset={ crestSrcset() } sizes="(min-width: 960px) 420px, 70vw" alt="" width="1024" height="1024" loading="lazy" decoding="async"/>
+				</div>
+				<div class="origin__text">
+					@secHead(h.Crest, "crest-title")
+					@linkButtons(h.Crest.Links, true)
+				</div>
+			</div>
+		</section>
+	}
+}

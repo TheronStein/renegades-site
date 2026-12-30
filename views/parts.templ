@@ -1,0 +1,159 @@
+// views/parts.templ
+// System: renegades-site
+// Pieces shared by every page: title bands, section heads, images, buttons, role icons, member cards, notices.
+package views
+
+import (
+	"strings"
+
+	"renegades-site/internal/assets"
+	"renegades-site/internal/content"
+)
+
+// pageHead is the title band of an index page.
+templ pageHead(num, kicker, title, lede string) {
+	<section class="page-head">
+		<div class="page-head__inner">
+			<p class="kicker">
+				if num != "" {
+					<span class="kicker__num">{ num }</span>
+				}
+				{ kicker }
+			</p>
+			<h1 class="page-head__title">{ title }</h1>
+			if lede != "" {
+				<p class="page-head__lede">{ lede }</p>
+			}
+		</div>
+	</section>
+}
+
+// secHead is the heading of a home page section.
+templ secHead(s content.Section, id string) {
+	<header class="sec-head">
+		<p class="kicker">{ s.Kicker }</p>
+		<h2 class="sec-title" id={ id }>{ s.Title }</h2>
+		if s.LedeHTML != "" {
+			<p class="sec-lede">
+				@templ.Raw(s.LedeHTML)
+			</p>
+		}
+	</header>
+}
+
+// picture is a bare image. loading is "eager" or "lazy".
+templ picture(img content.Image, loading string) {
+	<img src={ assets.URL(img.Src) } alt={ img.Alt } width={ itoa(img.Width) } height={ itoa(img.Height) } loading={ loading } decoding="async"/>
+}
+
+// figure is an image with its caption bar.
+templ figure(img content.Image, loading string) {
+	<figure class="shot">
+		@picture(img, loading)
+		if img.Caption != "" {
+			<figcaption class="caption-bar">{ img.Caption }</figcaption>
+		}
+	</figure>
+}
+
+// gallery is a grid of captioned images.
+templ gallery(imgs []content.Image) {
+	<ul class="gallery">
+		for _, img := range imgs {
+			<li>
+				@figure(img, "lazy")
+			</li>
+		}
+	</ul>
+}
+
+// isFile reports whether a site URL is a file (/static/, /media/) rather
+// than a page: htmx must not boost it into the page.
+func isFile(url string) bool {
+	return strings.HasPrefix(url, "/static/") || strings.HasPrefix(url, "/media/")
+}
+
+// linkButton is a call to action. Links off this site skip hx-boost and say so;
+// links to files skip hx-boost too.
+templ linkButton(l content.Link, primary bool) {
+	if isFile(l.URL) {
+		<a class={ "btn", templ.KV("btn--primary", primary) } href={ templ.SafeURL(l.URL) } hx-boost="false"><span>{ l.Label }</span></a>
+	} else if strings.HasPrefix(l.URL, "/") {
+		<a class={ "btn", templ.KV("btn--primary", primary) } href={ templ.SafeURL(l.URL) }><span>{ l.Label }</span></a>
+	} else {
+		<a class={ "btn", templ.KV("btn--primary", primary) } href={ templ.SafeURL(l.URL) } rel="noopener" hx-boost="false">
+			<span>{ l.Label }</span>
+			<svg class="btn__ext" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3h7v7h-2V6.4l-6.3 6.3-1.4-1.4L9.6 5H6V3Z" fill="currentColor"></path></svg>
+			<span class="visually-hidden">(external site)</span>
+		</a>
+	}
+}
+
+// linkButtons is a row of buttons; the first is primary when primary is set.
+templ linkButtons(ls []content.Link, primary bool) {
+	if len(ls) > 0 {
+		<div class="buttons">
+			for i, l := range ls {
+				@linkButton(l, primary && i == 0)
+			}
+		</div>
+	}
+}
+
+// draftNotice marks a draft page or post (only served with SHOW_DRAFTS=1).
+templ draftNotice(sh Shell, draft bool) {
+	if draft {
+		<p class="notice notice--draft" role="note">
+			@templ.Raw(sh.Site.DraftNotice)
+		</p>
+	}
+}
+
+// roleIcon is the icon of a play style (content.Styles); unknown styles get none.
+templ roleIcon(style string) {
+	<svg class="role-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+		switch style {
+			case content.StyleRunner:
+				<path d="M5 2h2.2v20H5z M8.6 3.6c2.7-1.3 4.7.5 7.1.5 1.6 0 3-.6 4.1-1.2v9c-1.1.6-2.5 1.2-4.1 1.2-2.4 0-4.4-1.8-7.1-.5z" fill="currentColor"></path>
+			case content.StyleFragger:
+				<path d="M12 3.5a8.5 8.5 0 1 0 0 17 8.5 8.5 0 0 0 0-17zm0 2.3a6.2 6.2 0 1 1 0 12.4 6.2 6.2 0 0 1 0-12.4z M10.9 0h2.2v7h-2.2z M10.9 17h2.2v7h-2.2z M0 10.9h7v2.2H0z M17 10.9h7v2.2h-7z M12 10.4a1.6 1.6 0 1 0 0 3.2 1.6 1.6 0 0 0 0-3.2z" fill="currentColor" fill-rule="evenodd"></path>
+			case content.StyleAnchor:
+				<path d="M4 2.5h3.2v2.3h2.2V2.5h5.2v2.3h2.2V2.5H20v6.3l-2 2V21.5H6V10.8l-2-2z M10.4 14.5v7h3.2v-7a1.6 1.6 0 0 0-3.2 0z" fill="currentColor" fill-rule="evenodd"></path>
+			case content.StyleDefense:
+				<path d="M12 1.5l8.5 3.2v6.4c0 5.2-3.5 9.6-8.5 11.4-5-1.8-8.5-6.2-8.5-11.4V4.7z M12 4.4l-5.8 2.2v4.5c0 3.7 2.3 6.9 5.8 8.4z" fill="currentColor" fill-rule="evenodd"></path>
+			case content.StyleOffense:
+				<path d="M4 11l8-8 8 8-2.6 2.6L12 8.2l-5.4 5.4z M4 19l8-8 8 8-2.6 2.6L12 16.2l-5.4 5.4z" fill="currentColor"></path>
+			case content.StyleFlex:
+				<path d="M12 1l2.7 8.3L23 12l-8.3 2.7L12 23l-2.7-8.3L1 12l8.3-2.7z" fill="currentColor"></path>
+			case content.StyleAggressive:
+				<path d="M14 1L4 13.6h6.6L8.4 23 20 9.4h-6.9z" fill="currentColor"></path>
+		}
+	</svg>
+}
+
+// memberBadge is a member's avatar, or their initial on a blade-cut plate.
+templ memberBadge(m content.Member) {
+	<div class="badge">
+		if m.Avatar.Src != "" {
+			<img class="badge__img" src={ assets.URL(m.Avatar.Src) } alt="" width={ itoa(m.Avatar.Width) } height={ itoa(m.Avatar.Height) } loading="lazy" decoding="async"/>
+		} else {
+			<span class="badge__initial" aria-hidden="true">{ initial(m.Name) }</span>
+		}
+		<span class="badge__role">
+			@roleIcon(m.Style)
+		</span>
+	</div>
+}
+
+// memberCard is one player on the roster page.
+templ memberCard(m content.Member) {
+	<article class={ "member", templ.KV("member--leader", m.Leader) }>
+		@memberBadge(m)
+		<div class="member__body">
+			<h3 class="member__name">{ m.Name }</h3>
+			if m.Leader {
+				<p class="tag tag--gold">Leader</p>
+			}
+		</div>
+	</article>
+}

@@ -1,0 +1,6 @@
+# Named images: pages and posts use them by name (hero: crest). See
+# content/README.md, section Images.
+
+crest:
+  src: /static/img/crest-1024.webp
+  alt: "The Renegades crest: a hooded outlaw in a torn crimson hood with a gold mask and shoulder plate, his body forming a blade-shaped letter R."

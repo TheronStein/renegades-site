@@ -1,0 +1,22 @@
+# Doom clan roster in display order. Style selects the small icon on each badge.
+teams:
+  - id: renegades
+    name: Renegades
+
+members:
+  - {name: RoSKing,     style: runner,     team: renegades, leader: true}
+  - {name: BEAST3,      style: fragger,    team: renegades, leader: true}
+  - {name: Acc,         style: anchor,     team: renegades}
+  - {name: Al Dente,    style: flex,       team: renegades}
+  - {name: Bloodstrike, style: fragger,    team: renegades}
+  - {name: Collision,   style: flex,       team: renegades}
+  - {name: Dastan,      style: runner,     team: renegades}
+  - {name: Hopes,       style: fragger,    team: renegades}
+  - {name: Jenova,      style: offense,    team: renegades}
+  - {name: Nexus,       style: defense,    team: renegades}
+  - {name: Saltmine,    style: defense,    team: renegades}
+  - {name: Seneca,      style: runner,     team: renegades}
+  - {name: Shadowforce, style: fragger,    team: renegades}
+  - {name: Skullrush,   style: runner,     team: renegades}
+  - {name: Tai,         style: aggressive, team: renegades}
+  - {name: Whopper,     style: runner,     team: renegades}
